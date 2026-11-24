@@ -7,6 +7,7 @@ import { LevelClear } from '@/components/ui/level-clear'
 import { LoadingScreen } from '@/components/ui/loading-screen'
 import { StartMenu } from '@/components/ui/start-menu'
 import { useModelPreload } from '@/hooks/use-model-preload'
+import { useKeyboardInput } from '@/hooks/use-keyboard-input'
 import { ModelErrorBoundary } from '@/components/models/model-error-boundary'
 import { PreloadModel } from '@/components/models/preload-model'
 import { useGameStore } from '@/stores/use-game-store'
@@ -18,6 +19,7 @@ const GameScene = lazy(() =>
 export function GameShell() {
   const assets = useModelPreload()
   const gameState = useGameStore((s) => s.gameState)
+  const readInput = useKeyboardInput(gameState === 'playing')
   const diffSel = useGameStore((s) => s.diffSel)
   const startSel = useGameStore((s) => s.startSel)
   const score = useGameStore((s) => s.score)
@@ -117,7 +119,7 @@ export function GameShell() {
   return (
     <div className="relative h-full w-full overflow-hidden">
       <Suspense fallback={null}>
-        <GameScene />
+        <GameScene readInput={readInput} />
       </Suspense>
       <Hud />
 

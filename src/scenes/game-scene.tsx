@@ -17,6 +17,7 @@ import { SECTOR_COLORS } from '@/components/terrain/ground'
 import { LevelTerrain } from '@/components/terrain/level-1-outskirts'
 import { DRONE_MODEL } from '@/constants/models'
 import { useGameLoop } from '@/hooks/use-game-loop'
+import type { InputState } from '@/types/game'
 import { useGameStore } from '@/stores/use-game-store'
 
 function SceneLights({ sun }: { sun: string }) {
@@ -48,8 +49,8 @@ function SceneLights({ sun }: { sun: string }) {
   )
 }
 
-function GameWorld() {
-  useGameLoop()
+function GameWorld({ readInput }: { readInput: () => InputState }) {
+  useGameLoop(readInput)
 
   const level = useGameStore(s => s.level)
   const palette = SECTOR_COLORS[level - 1]
@@ -101,7 +102,7 @@ function GameWorld() {
   )
 }
 
-export function GameScene() {
+export function GameScene({ readInput }: { readInput: () => InputState }) {
   const gameState = useGameStore((s) => s.gameState)
   const showCanvas = gameState === 'playing' || gameState === 'aftermath' || gameState === 'levelclear'
 
@@ -116,7 +117,7 @@ export function GameScene() {
           gl={{ antialias: true, alpha: false }}
         >
           <Suspense fallback={null}>
-            <GameWorld />
+            <GameWorld readInput={readInput} />
           </Suspense>
         </Canvas>
       )}

@@ -1,79 +1,72 @@
-import { useEffect, useRef } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import type { InputState } from '@/types/game'
 
+const altitudeKeys = new Set(['r', 'f', 'pageup', 'pagedown'])
 
+function flightKey(event: KeyboardEvent) {
+  if (event.code === 'KeyR') return 'r'
+  if (event.code === 'KeyF') return 'f'
+  return event.key.toLowerCase()
+}
 
-export function useKeyboardInput() {
-  const keys = useRef<Record<string, boolean>>({}).current
-  const inputRef = useRef<InputState>({
-    forward: 0,
-    lateral: 0,
-    altitude: 0,
-    yaw: 0,
-    drop: false,
-  })
+export function useKeyboardInput(playing: boolean) {
+  const held = useRef(new Set<string>()).current
+  const altitudePresses = useRef(new Set<string>()).current
 
-  useEffect(() => {
-    function onKeyDown(e: KeyboardEvent) {
-      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) {
-        e.preventDefault()
+  useLayoutEffect(() => {
+    if (!playing) return
+
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.ctrlKey || event.metaKey || event.altKey) return
+      const key = flightKey(event)
+      if (altitudeKeys.has(key)) {
+        event.preventDefault()
+        if (!held.has(key)) altitudePresses.add(key)
+      } else if (key.startsWith('arrow') || key === ' ') {
+        event.preventDefault()
       }
-      keys[e.key.toLowerCase()] = true
-      if (e.key === ' ') keys.space = true
-      if (e.key === 'ArrowUp') keys.arrowup = true
-      if (e.key === 'ArrowDown') keys.arrowdown = true
-      if (e.key === 'ArrowLeft') keys.arrowleft = true
-      if (e.key === 'ArrowRight') keys.arrowright = true
-      if (e.key === 'PageUp') keys.pageup = true
-      if (e.key === 'PageDown') keys.pagedown = true
+      held.add(key)
     }
 
-    function onKeyUp(e: KeyboardEvent) {
-      keys[e.key.toLowerCase()] = false
-      if (e.key === ' ') keys.space = false
-      if (e.key === 'ArrowUp') keys.arrowup = false
-      if (e.key === 'ArrowDown') keys.arrowdown = false
-      if (e.key === 'ArrowLeft') keys.arrowleft = false
-      if (e.key === 'ArrowRight') keys.arrowright = false
-      if (e.key === 'PageUp') keys.pageup = false
-      if (e.key === 'PageDown') keys.pagedown = false
+    function onKeyUp(event: KeyboardEvent) {
+      held.delete(flightKey(event))
     }
 
     function clearKeys() {
-      for (const key of Object.keys(keys)) delete keys[key]
+      held.clear()
+      altitudePresses.clear()
     }
-    window.addEventListener('blur', clearKeys)
+
+    function onVisibilityChange() {
+      if (document.hidden) clearKeys()
+    }
+
     window.addEventListener('keydown', onKeyDown)
     window.addEventListener('keyup', onKeyUp)
+    window.addEventListener('blur', clearKeys)
+    document.addEventListener('visibilitychange', onVisibilityChange)
     return () => {
       clearKeys()
-      window.removeEventListener('blur', clearKeys)
       window.removeEventListener('keydown', onKeyDown)
       window.removeEventListener('keyup', onKeyUp)
+      window.removeEventListener('blur', clearKeys)
+      document.removeEventListener('visibilitychange', onVisibilityChange)
     }
-  }, [keys])
+  }, [playing, held, altitudePresses])
 
-  function readInput({ inverted }: { inverted: boolean }) {
-    let forward = 0
-    let altitude = 0
-    let yaw = 0
-
-    if (keys.w || keys.arrowup) forward += 1
-    if (keys.s || keys.arrowdown) forward -= 1
-    if (keys.arrowleft || keys.a) yaw -= 1
-    if (keys.arrowright || keys.d) yaw += 1
-    if (keys.r || keys.pageup) altitude += 1
-    if (keys.f || keys.pagedown) altitude -= 1
-
-    if (inverted) {
-      altitude = -altitude
-      yaw = -yaw
+  function readInput(): InputState {
+    // A quick tap can start and finish between two simulation ticks.
+    const up = held.has('r') || held.has('pageup') || altitudePresses.has('r') || altitudePresses.has('pageup')
+    const down = held.has('f') || held.has('pagedown') || altitudePresses.has('f') || altitudePresses.has('pagedown')
+    altitudePresses.clear()
+    return {
+      forward: Number(held.has('w') || held.has('arrowup')) - Number(held.has('s') || held.has('arrowdown')),
+      lateral: 0,
+      altitude: Number(up) - Number(down),
+      yaw: Number(held.has('d') || held.has('arrowright')) - Number(held.has('a') || held.has('arrowleft')),
+      drop: held.has(' '),
     }
-
-    const drop = Boolean(keys.space)
-    inputRef.current = { forward, lateral: 0, altitude, yaw, drop }
-    return inputRef.current
   }
 
-  return { readInput }
+  return readInput
 }

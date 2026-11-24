@@ -1,13 +1,12 @@
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { useKeyboardInput } from '@/hooks/use-keyboard-input'
+import type { InputState } from '@/types/game'
 import { useGameStore } from '@/stores/use-game-store'
 import { advanceAftermath, stepGame } from '@/systems/step-game'
 
 const TICK = 1 / 60
 
-export function useGameLoop() {
-  const { readInput } = useKeyboardInput()
+export function useGameLoop(readInput: () => InputState) {
   const remainder = useRef(0)
   useFrame((_, delta) => {
     const current = useGameStore.getState()
@@ -21,11 +20,10 @@ export function useGameLoop() {
       return
     }
     remainder.current += Math.min(delta, 0.1)
-    const controls = readInput({ inverted: false })
-    let state = useGameStore.getState()
     if (remainder.current < TICK) return
+    let state = current
     while (remainder.current >= TICK && state.gameState === 'playing') {
-      state = { ...state, ...stepGame(state, controls) }
+      state = { ...state, ...stepGame(state, readInput()) }
       remainder.current -= TICK
     }
     useGameStore.setState(state)
