@@ -63,6 +63,7 @@ export interface Drone {
 
 export type PigBehavior = 'biped' | 'flee' | 'aim' | 'shoot' | 'catch'
 export type DeathVariant = 'abdominal' | 'shot'
+export type ThiefRole = 'toilet' | 'washer' | 'digger' | 'walker'
 
 export interface Soldier {
   id: string
@@ -74,6 +75,7 @@ export interface Soldier {
   cool: number
   dead: boolean
   patrol: boolean
+  thiefRole?: ThiefRole
   pig: boolean
   immune: boolean
   visible: boolean

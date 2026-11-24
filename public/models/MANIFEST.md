@@ -8,6 +8,10 @@ GLB binaries are gitignored (too large) but **must exist locally** for the game 
 | `ball/ball.glb` | Rugby munition |
 | `weapon/ak/ak.glb` | AK attached to pigs |
 | `pig/pig.glb` | Skinned pig — all animation clips in one file |
+| `thieves_scene/destroyed_house.glb` | Ruined house beside the Level 2 road |
+| `thieves_scene/pig.glb` | Four thieves with carry, walk, dig, flee and fall clips |
+| `thieves_scene/toilet.glb` | Carried toilet |
+| `thieves_scene/washing_machine.glb` | Carried washing machine |
 | `shelter/shelter.glb` | Destructible bunker (replaces the box placeholder) |
 | `rat/rat.glb` | Skinned rats that patrol inside shelters |
 | `warpigpatrol/warpigpatrol.glb` | Armed patrol in sectors 2–4 |

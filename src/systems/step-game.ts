@@ -185,7 +185,12 @@ export function stepGame(state: GameStoreState, controls: InputState): Partial<G
   }
 
   // Let the last fall or blast finish before a result screen covers the scene.
-  const untilFrame = impactView?.untilFrame ?? (muniResult.impacts.length ? frame + 72 : frame)
+  let untilFrame = impactView?.untilFrame ?? (muniResult.impacts.length ? frame + 72 : frame)
+  if (gameState !== 'playing') {
+    for (const s of soldiers) {
+      if (s.thiefRole && s.deathTimer > 0) untilFrame = Math.max(untilFrame, frame + s.deathTimer)
+    }
+  }
   const aftermath = gameState !== 'playing' && untilFrame > frame
     ? { result: gameState, untilFrame, groundCrash: false }
     : null

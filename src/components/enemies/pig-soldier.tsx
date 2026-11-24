@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber'
 import type { Group } from 'three'
 import { MuzzleFlash } from '@/components/fx/muzzle-flash'
 import { PigAnimatedModel } from '@/components/models/pig-animated-model'
+import { ThiefPig } from '@/components/models/thief-pig'
 import { StaticModel } from '@/components/models/static-model'
 import { HAZARD_MODELS, PATROL_MUZZLE, type PigAnimKey } from '@/constants/models'
 import type { Soldier } from '@/types/game'
@@ -72,6 +73,8 @@ export function PigUnit({ soldierId, tint }: PigUnitProps) {
         const dz = drone.position.z - soldier.position.z
         facingRef.current = Math.atan2(dx, dz)
       }
+    } else if (soldier.thiefRole === 'digger' && moveSpeed < 0.001) {
+      facingRef.current = 0
     } else if (moveSpeed > 0.002) {
       facingRef.current = Math.atan2(soldier.velocity.x, soldier.velocity.z)
     }
@@ -86,7 +89,9 @@ export function PigUnit({ soldierId, tint }: PigUnitProps) {
 
   return (
     <group ref={groupRef}>
-      {soldier.patrol ? (
+      {soldier.thiefRole ? (
+        <ThiefPig role={soldier.thiefRole} soldier={soldier} />
+      ) : soldier.patrol ? (
         <group rotation={[0, Math.PI / 2, 0]}>
           <StaticModel {...HAZARD_MODELS.patrol} ground rotation={[0, 0, soldier.dead ? Math.PI / 2 : 0]} />
           {!soldier.dead && (

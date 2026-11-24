@@ -2,7 +2,8 @@ import { useEffect, useMemo } from 'react'
 import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { StaticModel } from '@/components/models/static-model'
-import { ENV_MODELS } from '@/constants/models'
+import { ENV_MODELS, THIEF_MODELS } from '@/constants/models'
+import { THIEF_DIG_PILE, THIEF_HOUSE_POSITION } from '@/systems/thieves-scene'
 import { getStandingTrees, scatterAlongPath } from '@/systems/terrain-layout'
 import { useGameStore } from '@/stores/use-game-store'
 import { makeSurfaceTexture } from './surface-texture'
@@ -87,13 +88,20 @@ export function LevelTerrain({ level }: { level: number }) {
     [curve],
   )
   const terrainPatches = useMemo(
-    () => scatterAlongPath({ curve, spec: { count: 7, sideMin: 10, sideMax: 22, scaleJitter: 0.25, y: -0.12 }, salt: 9 }),
-    [curve],
+    () => scatterAlongPath({ curve, spec: { count: 7, sideMin: 10, sideMax: 22, scaleJitter: 0.25, y: -0.12 }, salt: 9 })
+      .filter(({ position }) => level !== 2 || Math.hypot(position[0] - THIEF_DIG_PILE[0], position[2] - THIEF_DIG_PILE[2]) > 9),
+    [curve, level],
   )
 
   return (
     <group>
       <Ground level={level} />
+      {level === 2 && (
+        <group>
+          <StaticModel {...THIEF_MODELS.house} position={THIEF_HOUSE_POSITION} rotation={[0, -Math.PI / 2, 0]} ground />
+          <StaticModel path={ENV_MODELS.dirt.path} targetSize={1.15} position={THIEF_DIG_PILE} ground />
+        </group>
+      )}
 
       <mesh geometry={roadGeometry} receiveShadow>
         <meshStandardMaterial map={roadTexture} roughness={1} />

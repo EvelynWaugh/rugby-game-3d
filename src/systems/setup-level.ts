@@ -2,6 +2,7 @@ import { DIFFICULTIES } from '@/constants/difficulty'
 import { DRONE_CRUISE_SPEED, ENTRANCE_TICKS, PIG_WALK_SPEED, RAT_WALK_SPEED } from '@/constants/game'
 import { SHELTER_INTERIOR_RATIO, SHELTER_WORLD } from '@/constants/models'
 import { droneForwardVector } from '@/systems/update-drone'
+import { THIEF_HOUSE_POSITION, THIEF_JOBS } from '@/systems/thieves-scene'
 import { getLevelPath, samplePath, spawnAlongPath } from '@/systems/path-system'
 import type { DifficultyKey, Drone, EnemyDrone, EwTower, LevelConfig, Rat, Shelter, Soldier } from '@/types/game'
 import { rand, uid } from '@/utils/math'
@@ -186,6 +187,19 @@ export function spawnEntitiesForLevel({
             lvImmune,
           }),
     )
+  }
+
+  if (level === 2) {
+    const [x, y, z] = THIEF_HOUSE_POSITION
+    for (const { role, offsetX, offsetZ } of THIEF_JOBS) {
+      const thief = makeSoldier({
+        idPrefix: 'thief', pos: { x: x + offsetX, y, z: z + offsetZ },
+        pig: true, hp: 1, walkSpeed: 0, coolScale: ds.enemyRate,
+        cowardChance: role === 'digger' || role === 'walker' ? 1 : 0, catchChance: 0, lvImmune: false,
+      })
+      thief.thiefRole = role
+      soldiers.push(thief)
+    }
   }
 
   for (let i = 0; i < levelData.patrols; i++) {

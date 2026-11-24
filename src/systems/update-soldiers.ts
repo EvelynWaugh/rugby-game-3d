@@ -17,6 +17,7 @@ import {
 } from '@/constants/game'
 import { PIG_CATCH_FRAMES, PIG_SHOOT_FRAMES, PIG_TARGET_HEIGHT } from '@/constants/models'
 import { markSoldierDead } from '@/systems/soldier-death'
+import { steerThief } from '@/systems/thieves-scene'
 import type { Bullet, Drone, Munition, Soldier } from '@/types/game'
 import { distXZ, rand, uid } from '@/utils/math'
 
@@ -182,9 +183,10 @@ export function updateSoldiers({
       if (s.catchTimer <= 0 && s.behavior === 'catch') s.behavior = 'biped'
     }
 
+    if (s.thiefRole) steerThief(s, drone, frame)
     s.position.x += s.velocity.x
     s.position.z += s.velocity.z
-    leashToSpawn(s)
+    if (!s.thiefRole) leashToSpawn(s)
 
     const horiz = distXZ(drone.position, s.position)
     if (!s.immune && droneHitsBody(drone, s)) {
@@ -197,6 +199,8 @@ export function updateSoldiers({
       }
       continue
     }
+
+    if (s.thiefRole) continue
 
     const spd = s.pig ? PIG_WALK_SPEED : PIG_WALK_SPEED * 0.7
     const dx = drone.position.x - s.position.x

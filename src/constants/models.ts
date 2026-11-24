@@ -40,6 +40,21 @@ export const PIG_CLIPS = {
 
 export type PigAnimKey = keyof typeof PIG_CLIPS
 
+export const THIEF_MODELS = {
+  house: { path: publicUrl('/models/thieves_scene/destroyed_house.glb'), targetSize: 10.5 },
+  pig: { path: publicUrl('/models/thieves_scene/pig.glb'), targetSize: PIG_TARGET_HEIGHT },
+  toilet: { path: publicUrl('/models/thieves_scene/toilet.glb'), targetSize: 0.88 },
+  washer: { path: publicUrl('/models/thieves_scene/washing_machine.glb'), targetSize: 0.94 },
+} as const satisfies Record<string, ModelFitConfig>
+
+export const THIEF_CLIPS = {
+  carry: 'he hold something heavy before him, like toilet, hands should b',
+  dig: 'dig',
+  walk: 'walk',
+  flee: 'flee_01',
+  fall: 'fall',
+} as const
+
 /** Dead clip is ~2.96s — keep the corpse visible until it finishes */
 export const PIG_DEATH_FRAMES = 180
 export const PIG_SHOOT_FRAMES = 114
@@ -151,6 +166,7 @@ export const ALL_MODEL_PATHS = [
   PIG_MODEL.path,
   SHELTER_MODEL.path,
   RAT_MODEL.path,
+  ...Object.values(THIEF_MODELS).map(m => m.path),
   ...Object.values(HAZARD_MODELS).map((m) => m.path),
   ...Object.values(ENV_MODELS).map((m) => m.path),
 ]
