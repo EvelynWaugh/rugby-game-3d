@@ -21,6 +21,7 @@ public/models/
   shelter/shelter.glb      — bunker (replaces the box placeholder)
   rat/rat.glb              — skinned rats inside shelters (Walking, Fall_Dead_from_Abdominal_Injury)
   trees/*.glb, crate/, granit/, dirt/, damaged-wall/, terrain/ — Outskirts dressing
+  bosses/boss-1.glb — The Foundry King (registry: src/constants/bosses.ts, rig: src/constants/foundry-king.ts)
 ```
 
 Legacy per-clip pig GLBs may still exist on disk but are **not used** — all clips are in `pig.glb`.

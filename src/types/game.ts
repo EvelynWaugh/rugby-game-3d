@@ -9,6 +9,7 @@ export type WinType =
   | 'ewtargets'
   | 'command'
   | 'devilmouth'
+  | 'boss'
 
 export interface DifficultyConfig {
   name: string
@@ -31,6 +32,8 @@ export interface LevelConfig {
   soldiers: number
   reds: number
   shelters: number
+  /** The sector is a boss arena. Which boss is chosen in the menu, by `?boss=` or by default. */
+  boss?: boolean
   win: WinType
   brief: string
   clear: string
@@ -151,6 +154,8 @@ export interface BlastMark {
   id: string
   x: number
   z: number
+  /** Height of a burst that went off above the ground, e.g. on a boss hull. */
+  y?: number
   frame: number
 }
 

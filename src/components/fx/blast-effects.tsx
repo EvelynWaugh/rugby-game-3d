@@ -83,13 +83,16 @@ export function BlastEffects() {
     const age = frame - mark.frame
     const phase = mark.frame * turn
     const scale = mark.kind === 'ram' ? 0.62 : mark.kind === 'crash' ? 0.88 : 1
+    // A burst on a boss hull hangs in the air and leaves no scorch on the ground.
+    const airborne = (mark.y ?? 0) > 1
+    if (airborne && age >= 112) return null
     return (
-      <group key={mark.id} position={[mark.x, 0.05, mark.z]} scale={scale}>
-        <mesh rotation={[-Math.PI / 2, 0, phase]} scale={[8.5, 7.5, 1]}>
+      <group key={mark.id} position={[mark.x, airborne ? mark.y! : 0.05, mark.z]} scale={scale}>
+        {!airborne && <mesh rotation={[-Math.PI / 2, 0, phase]} scale={[8.5, 7.5, 1]}>
           <planeGeometry args={[1, 1]} />
           <meshBasicMaterial map={cloud} color="#241d15" transparent opacity={0.85 * (1 - age / 600)} depthWrite={false} />
-        </mesh>
-        {age < 24 && <mesh rotation={[-Math.PI / 2, 0, phase]} position={[0, 0.06, 0]} scale={0.6 + Math.sqrt(age / 24) * 7.4}>
+        </mesh>}
+        {!airborne && age < 24 && <mesh rotation={[-Math.PI / 2, 0, phase]} position={[0, 0.06, 0]} scale={0.6 + Math.sqrt(age / 24) * 7.4}>
           <ringGeometry args={[0.91, 1, 64]} />
           <meshBasicMaterial color="#ffcd85" blending={AdditiveBlending} transparent opacity={0.8 * (1 - age / 24)} depthWrite={false} />
         </mesh>}

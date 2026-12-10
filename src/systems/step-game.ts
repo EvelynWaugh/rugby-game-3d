@@ -6,6 +6,7 @@ import { tickSoldierDeathTimers } from '@/systems/soldier-death'
 import { checkExplosion, updateParticles } from '@/systems/check-explosion'
 import { dropMunition, updateMunitions } from '@/systems/update-munitions'
 import { computeWind, updateDrone } from '@/systems/update-drone'
+import { bossSystem } from '@/systems/bosses'
 import { updateRats } from '@/systems/update-rats'
 import { updateSoldiers } from '@/systems/update-soldiers'
 import { filterBullets, updateBullets, updateEnemyDrones } from '@/systems/update-enemy-drones'
@@ -34,6 +35,8 @@ export function stepGame(state: GameStoreState, controls: InputState): Partial<G
   }))
   const enemyDrones = state.enemyDrones.map((e) => ({ ...e, position: { ...e.position }, velocity: { ...e.velocity } }))
   const ewTowers = state.ewTowers.map((t) => ({ ...t, position: { ...t.position } }))
+  const boss = state.boss ? structuredClone(state.boss) : null
+  const bossRules = boss ? bossSystem(boss.kind) : null
   let munitions = state.munitions.map((m) => ({
     ...m,
     position: { ...m.position },
@@ -72,13 +75,19 @@ export function stepGame(state: GameStoreState, controls: InputState): Partial<G
     : controls
   let fallenTrees = state.fallenTrees
   const blastMarks = state.blastMarks.filter(mark => frame - mark.frame < 600)
-  function detonate(x: number, z: number, kind: BlastMark['kind']) {
+  const bossCtx = { drone, frame, difficulty: state.difficulty }
+  /** `y` is set when the ball burst on a boss instead of the ground. */
+  function detonate(x: number, z: number, kind: BlastMark['kind'], y?: number) {
     if (fallenTrees === state.fallenTrees) fallenTrees = fallenTrees.slice()
     fellTrees(state.level, fallenTrees, x, z)
-    blastMarks.push({ id: `blast-${frame}-${blastMarks.length}`, frame, kind, x, z })
+    blastMarks.push({ id: `blast-${frame}-${blastMarks.length}`, frame, kind, x, z, y })
     const fx = checkExplosion({ x, z, soldiers, shelters, enemyDrones, ewTowers })
     score += fx.scoreDelta
     shake = Math.max(shake, fx.shake)
+    if (!boss || !bossRules) return
+    const hit = bossRules.strike(boss, { x, y: y ?? 0, z, direct: y !== undefined }, bossCtx)
+    score += hit.scoreDelta
+    shake = Math.max(shake, hit.shake)
   }
 
   if (state.dropQueued && drone.netTicks === 0) {
@@ -116,6 +125,9 @@ export function stepGame(state: GameStoreState, controls: InputState): Partial<G
   for (const impact of muniResult.impacts)
     detonate(impact.groundX, impact.groundZ, 'munition')
 
+  const bossBursts = boss && bossRules ? bossRules.intercept(boss, munitions) : []
+  for (const burst of bossBursts) detonate(burst.x, burst.z, 'munition', burst.y)
+
   munitions = munitions.filter((m) => !m.done)
 
   const soldierResult = updateSoldiers({
@@ -149,6 +161,15 @@ export function stepGame(state: GameStoreState, controls: InputState): Partial<G
   particles.push(...bulletResult.sparks)
   bullets = filterBullets(bullets)
 
+  if (boss && bossRules) {
+    const tick = bossRules.update(boss, bossCtx)
+    score += tick.scoreDelta
+    shake = Math.max(shake, tick.shake)
+    if (tick.droneDamage) drone.hp -= tick.droneDamage
+    if (tick.droneHit) drone.hit = Math.max(drone.hit, tick.droneHit)
+    for (const burst of tick.blasts) blastMarks.push({ id: `boss-${frame}-${blastMarks.length}`, frame, ...burst })
+  }
+
   tickSoldierDeathTimers(soldiers)
   updateRats({ shelters })
 
@@ -169,6 +190,7 @@ export function stepGame(state: GameStoreState, controls: InputState): Partial<G
       enemyDrones,
       ewTowers,
       devilDefeated: false,
+      bossDefeated: Boolean(boss?.dead),
     })
     if (winResult !== 'playing') gameState = winResult
     else if (
@@ -176,7 +198,8 @@ export function stepGame(state: GameStoreState, controls: InputState): Partial<G
         levelData: state.levelData,
         drone,
         munitions,
-        won: false,
+        // A boss already going down does not need another ball.
+        won: Boolean(boss && boss.dying > 0),
         shelters,
       })
     ) {
@@ -185,7 +208,8 @@ export function stepGame(state: GameStoreState, controls: InputState): Partial<G
   }
 
   // Let the last fall or blast finish before a result screen covers the scene.
-  let untilFrame = impactView?.untilFrame ?? (muniResult.impacts.length ? frame + 72 : frame)
+  let untilFrame = impactView?.untilFrame ?? (muniResult.impacts.length + bossBursts.length ? frame + 72 : frame)
+  if (boss?.dead) untilFrame = Math.max(untilFrame, frame + 190)
   if (gameState !== 'playing') {
     for (const s of soldiers) {
       if (s.thiefRole && s.deathTimer > 0) untilFrame = Math.max(untilFrame, frame + s.deathTimer)
@@ -200,6 +224,7 @@ export function stepGame(state: GameStoreState, controls: InputState): Partial<G
     fallenTrees,
     blastMarks,
     drone,
+    boss,
     soldiers,
     shelters,
     enemyDrones,

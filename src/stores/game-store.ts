@@ -1,5 +1,8 @@
+import { BOSSES, resolveBossId } from '@/constants/bosses'
 import { FINAL_LEVEL, LEVELS } from '@/constants/levels'
+import { spawnBoss } from '@/systems/bosses'
 import { getLevelPath } from '@/systems/path-system'
+import type { BossId, BossState } from '@/types/boss'
 import type { DifficultyKey, Drone, GameState, LevelConfig } from '@/types/game'
 import type {
   BlastMark,
@@ -23,6 +26,9 @@ export interface GameStoreState {
   diffSel: number
   startSel: number
   bossRoundOnly: boolean
+  /** Boss that holds the final sector this run. */
+  bossId: BossId
+  boss: BossState | null
   level: number
   score: number
   frame: number
@@ -56,6 +62,7 @@ export interface GameStoreState {
   setDiffSel: (sel: number) => void
   setStartSel: (sel: number) => void
   setBossRoundOnly: (value: boolean) => void
+  setBossId: (bossId: BossId) => void
   startGame: () => void
   startBossGame: () => void
   nextLevel: () => void
@@ -71,6 +78,8 @@ const initialMenuState = {
   diffSel: 1,
   startSel: 0,
   bossRoundOnly: false,
+  bossId: resolveBossId(),
+  boss: null as BossState | null,
   level: 1,
   score: 0,
   frame: 0,
@@ -105,7 +114,8 @@ export function createGameStore(set: (fn: (state: GameStoreState) => Partial<Gam
     ...initialMenuState,
 
     resetGame() {
-      set(() => ({ ...initialMenuState }))
+      // The boss picked in the menu stays picked for the next run.
+      set(state => ({ ...initialMenuState, bossId: state.bossId }))
     },
 
     setGameState(gameState) {
@@ -128,19 +138,25 @@ export function createGameStore(set: (fn: (state: GameStoreState) => Partial<Gam
       set(() => ({ bossRoundOnly }))
     },
 
+    setBossId(bossId) {
+      set(() => ({ bossId }))
+    },
+
     setupLevel(level, score = get().score) {
       const levelData = LEVELS[level]
       if (!levelData) return
 
-      const difficulty = get().difficulty
+      const { difficulty, bossId } = get()
       const curve = getLevelPath(level)
       const drone = makeDrone(difficulty, curve, levelData.muni)
       const entities = spawnEntitiesForLevel({ level, levelData, difficulty, curve })
+      const boss = levelData.boss ? spawnBoss(bossId, { curve, difficulty }) : null
 
       set(() => ({
         level,
         levelData,
         drone,
+        boss,
         soldiers: entities.soldiers,
         shelters: entities.shelters,
         enemyDrones: entities.enemyDrones,
@@ -162,7 +178,7 @@ export function createGameStore(set: (fn: (state: GameStoreState) => Partial<Gam
         frame: 0,
         shake: 0,
         dropQueued: false,
-        levelMessage: levelData.brief,
+        levelMessage: boss ? BOSSES[bossId].brief : levelData.brief,
       }))
     },
 

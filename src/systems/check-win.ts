@@ -11,6 +11,7 @@ export function checkWin({
   enemyDrones,
   ewTowers,
   devilDefeated,
+  bossDefeated,
 }: {
   levelData: LevelConfig
   level: number
@@ -19,6 +20,7 @@ export function checkWin({
   enemyDrones: EnemyDrone[]
   ewTowers: EwTower[]
   devilDefeated: boolean
+  bossDefeated: boolean
 }): WinCheckResult {
   let won = false
   const sActive = soldiers.filter((s) => !s.dead).length
@@ -46,6 +48,9 @@ export function checkWin({
     }
     case 'devilmouth':
       won = devilDefeated
+      break
+    case 'boss':
+      won = bossDefeated
       break
   }
 

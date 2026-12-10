@@ -58,8 +58,25 @@ export const LEVELS: Record<number, LevelConfig> = {
     reds: 3,
     shelters: 0,
     win: 'ewtargets',
-    brief: 'Clear the jammers, patrols and net drones to finish the campaign.',
-    clear: 'Jamming nets down. Signal restored. The Dead Zone is silent.',
+    brief: 'Clear the jammers, patrols and net drones. One heavy signature waits beyond them.',
+    clear: 'Jamming nets down. Signal restored. Something large is still walking in the smoke ahead.',
+  },
+  // Boss arena. The brief comes from the chosen boss in src/constants/bosses.ts.
+  5: {
+    name: 'THE FOUNDRY',
+    env: 'The Foundry',
+    muni: 36,
+    wind: false,
+    drones: 0,
+    patrols: 0,
+    ew: 0,
+    soldiers: 0,
+    reds: 0,
+    shelters: 0,
+    boss: true,
+    win: 'boss',
+    brief: '',
+    clear: 'The furnace is cold. The Iron Grid has nobody left to send.',
   },
 }
 

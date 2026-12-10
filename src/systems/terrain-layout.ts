@@ -1,5 +1,7 @@
 import * as THREE from 'three'
+import { BOSS_ARENA } from '@/constants/bosses'
 import { EXPLOSION_RADIUS } from '@/constants/game'
+import { LEVELS } from '@/constants/levels'
 import { getLevelPath } from '@/systems/path-system'
 
 function hash01(index: number, salt: number) {
@@ -53,9 +55,25 @@ export function scatterAlongPath({
   return items
 }
 
+/** Open ground a boss needs to walk on, or null in an ordinary sector. */
+export function getArenaClearing(level: number) {
+  if (!LEVELS[level]?.boss) return null
+  const centre = getLevelPath(level).getPointAt(BOSS_ARENA.pathT)
+  return { x: centre.x, z: centre.z, radius: BOSS_ARENA.clearing }
+}
+
+/** Scenery for a sector, leaving a boss arena empty. */
+export function scatterForLevel({ level, spec, salt }: { level: number; spec: ScatterSpec; salt: number }) {
+  const items = scatterAlongPath({ curve: getLevelPath(level), spec, salt })
+  const clearing = getArenaClearing(level)
+  if (!clearing) return items
+  return items.filter(({ position }) =>
+    Math.hypot(position[0] - clearing.x, position[2] - clearing.z) > clearing.radius)
+}
+
 export function getStandingTrees(level: number) {
-  return scatterAlongPath({
-    curve: getLevelPath(level),
+  return scatterForLevel({
+    level,
     spec: { count: 24, sideMin: 8, sideMax: 21, scaleJitter: 0.5 },
     salt: level,
   })

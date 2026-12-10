@@ -1,3 +1,4 @@
+import { BOSSES, resolveBossId } from '@/constants/bosses'
 import { publicUrl } from '@/lib/public-url'
 
 /** Central registry for all 3D assets — paths, scale, animation, attach offsets */
@@ -169,4 +170,6 @@ export const ALL_MODEL_PATHS = [
   ...Object.values(THIEF_MODELS).map(m => m.path),
   ...Object.values(HAZARD_MODELS).map((m) => m.path),
   ...Object.values(ENV_MODELS).map((m) => m.path),
+  // Only the boss this page opens with. Another one picked in the menu loads on selection.
+  BOSSES[resolveBossId()].model,
 ]

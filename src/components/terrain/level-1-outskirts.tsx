@@ -4,7 +4,7 @@ import * as THREE from 'three'
 import { StaticModel } from '@/components/models/static-model'
 import { ENV_MODELS, THIEF_MODELS } from '@/constants/models'
 import { THIEF_DIG_PILE, THIEF_HOUSE_POSITION } from '@/systems/thieves-scene'
-import { getStandingTrees, scatterAlongPath } from '@/systems/terrain-layout'
+import { getStandingTrees, scatterForLevel } from '@/systems/terrain-layout'
 import { useGameStore } from '@/stores/use-game-store'
 import { makeSurfaceTexture } from './surface-texture'
 import { Ground } from './ground'
@@ -60,37 +60,37 @@ export function LevelTerrain({ level }: { level: number }) {
 
   const greenTrees = useMemo(() => getStandingTrees(level), [level])
   const fallenTrees = useMemo(
-    () => scatterAlongPath({ curve, spec: { count: 5, sideMin: 8, sideMax: 14, scaleJitter: 0.25, t0: 0.12, t1: 0.9 }, salt: 2 }),
-    [curve],
+    () => scatterForLevel({ level, spec: { count: 5, sideMin: 8, sideMax: 14, scaleJitter: 0.25, t0: 0.12, t1: 0.9 }, salt: 2 }),
+    [level],
   )
   const fallenTrees2 = useMemo(
-    () => scatterAlongPath({ curve, spec: { count: 4, sideMin: 9, sideMax: 16, scaleJitter: 0.2, t0: 0.18, t1: 0.92 }, salt: 3 }),
-    [curve],
+    () => scatterForLevel({ level, spec: { count: 4, sideMin: 9, sideMax: 16, scaleJitter: 0.2, t0: 0.18, t1: 0.92 }, salt: 3 }),
+    [level],
   )
   const snags = useMemo(
-    () => scatterAlongPath({ curve, spec: { count: 4, sideMin: 10, sideMax: 18, scaleJitter: 0.3, t0: 0.2, t1: 0.88 }, salt: 4 }),
-    [curve],
+    () => scatterForLevel({ level, spec: { count: 4, sideMin: 10, sideMax: 18, scaleJitter: 0.3, t0: 0.2, t1: 0.88 }, salt: 4 }),
+    [level],
   )
   const rocks = useMemo(
-    () => scatterAlongPath({ curve, spec: { count: 10, sideMin: 6.5, sideMax: 13, scaleJitter: 0.4 }, salt: 5 }),
-    [curve],
+    () => scatterForLevel({ level, spec: { count: 10, sideMin: 6.5, sideMax: 13, scaleJitter: 0.4 }, salt: 5 }),
+    [level],
   )
   const dirtMounds = useMemo(
-    () => scatterAlongPath({ curve, spec: { count: 8, sideMin: 5, sideMax: 11, scaleJitter: 0.35, y: -0.08 }, salt: 6 }),
-    [curve],
+    () => scatterForLevel({ level, spec: { count: 8, sideMin: 5, sideMax: 11, scaleJitter: 0.35, y: -0.08 }, salt: 6 }),
+    [level],
   )
   const crates = useMemo(
-    () => scatterAlongPath({ curve, spec: { count: 6, sideMin: 7, sideMax: 12, scaleJitter: 0.15, t0: 0.22, t1: 0.8 }, salt: 7 }),
-    [curve],
+    () => scatterForLevel({ level, spec: { count: 6, sideMin: 7, sideMax: 12, scaleJitter: 0.15, t0: 0.22, t1: 0.8 }, salt: 7 }),
+    [level],
   )
   const walls = useMemo(
-    () => scatterAlongPath({ curve, spec: { count: 4, sideMin: 12, sideMax: 18, scaleJitter: 0.12, t0: 0.25, t1: 0.75 }, salt: 8 }),
-    [curve],
+    () => scatterForLevel({ level, spec: { count: 4, sideMin: 12, sideMax: 18, scaleJitter: 0.12, t0: 0.25, t1: 0.75 }, salt: 8 }),
+    [level],
   )
   const terrainPatches = useMemo(
-    () => scatterAlongPath({ curve, spec: { count: 7, sideMin: 10, sideMax: 22, scaleJitter: 0.25, y: -0.12 }, salt: 9 })
+    () => scatterForLevel({ level, spec: { count: 7, sideMin: 10, sideMax: 22, scaleJitter: 0.25, y: -0.12 }, salt: 9 })
       .filter(({ position }) => level !== 2 || Math.hypot(position[0] - THIEF_DIG_PILE[0], position[2] - THIEF_DIG_PILE[2]) > 9),
-    [curve, level],
+    [level],
   )
 
   return (

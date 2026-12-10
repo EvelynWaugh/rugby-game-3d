@@ -27,6 +27,20 @@ GLB binaries are gitignored (too large) but **must exist locally** for the game 
 | `dirt/dirt.glb` | Dirt mounds at the road edge |
 | `damaged-wall/wall.glb` | Ruined wall fragments |
 | `terrain/terrain.glb` | Ground patches beside the road |
+| `bosses/boss-1.glb` | The Foundry King — walking furnace, king on a sofa, two mechanic rigs |
+
+## Boss models in `bosses/`
+
+One GLB per boss. Registry: `src/constants/bosses.ts` (`BOSSES`). Rig node names and tuning for boss 1: `src/constants/foundry-king.ts`.
+
+`boss-1.glb` is authored nose-down and mid-stride. The game pitches it back about its front feet (`FOUNDRY_RIG.standPitch`) and levels the sofa again. It has three legs (`leg1`, `leg2`, `leg3`).
+
+| Clip name | Rig | Game state |
+|-----------|-----|------------|
+| `climb.004` | `Armature` (worker 1) | Mechanic climbing onto the hull, and working on it until a work clip exists |
+| `fall on back and become dead` | `Armature.001` (worker 2) | Mechanic thrown off the hull |
+
+Both rigs are mixamo skeletons, so each clip is retargeted onto the other worker at load. Clips are matched by name (`FOUNDRY_RIG.workerClips`): a clip named `dig`, `hammer`, `work` or `repair` replaces the climb loop as the working animation with no code change.
 
 ## Pig clips inside `pig/pig.glb`
 

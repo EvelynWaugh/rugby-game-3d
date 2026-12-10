@@ -1,4 +1,6 @@
+import { BOSS_IDS, BOSSES } from '@/constants/bosses'
 import { publicUrl } from '@/lib/public-url'
+import type { BossId } from '@/types/boss'
 
 const chevronSrc = publicUrl('/assets/img/shevron_gold.svg')
 
@@ -11,7 +13,7 @@ interface StartMenuProps {
 export function StartMenu({ startSel, onSelectChange, onContinue }: StartMenuProps) {
   return (
     <div className="absolute inset-0 z-20 flex items-center justify-center bg-[#07090d]/90">
-      <div className="w-full max-w-lg rounded-xl border border-[#1e2733] bg-[#0a0e14] p-8 text-center shadow-2xl">
+      <div className="max-h-full w-full max-w-lg overflow-y-auto rounded-xl border border-[#1e2733] bg-[#0a0e14] p-8 text-center shadow-2xl">
         <img
           src={chevronSrc}
           alt=""
@@ -24,9 +26,9 @@ export function StartMenu({ startSel, onSelectChange, onContinue }: StartMenuPro
         </p>
 
         <div className="mt-6 flex flex-col gap-2">
-          {['FULL CAMPAIGN', 'FINAL SECTOR — LEVEL 4'].map((label, i) => (
+          {START_OPTIONS.map((option, i) => (
             <button
-              key={label}
+              key={option.label}
               type="button"
               onClick={() => onSelectChange(i)}
               className={`mono rounded-lg border px-4 py-3 text-left text-sm transition ${
@@ -35,7 +37,8 @@ export function StartMenu({ startSel, onSelectChange, onContinue }: StartMenuPro
                   : 'border-[#1e2733] text-slate-400 hover:border-slate-600'
               }`}
             >
-              {label}
+              {option.label}
+              {option.hint && <span className="mt-1 block text-[10px] text-slate-500">{option.hint}</span>}
             </button>
           ))}
         </div>
@@ -55,3 +58,16 @@ export function StartMenu({ startSel, onSelectChange, onContinue }: StartMenuPro
     </div>
   )
 }
+
+interface StartOption {
+  label: string
+  hint?: string
+  /** Set on entries that skip straight to that boss. */
+  bossId: BossId | null
+}
+
+/** The campaign, then one direct entry per boss in the registry. */
+export const START_OPTIONS: StartOption[] = [
+  { label: 'FULL CAMPAIGN', bossId: null },
+  ...BOSS_IDS.map(id => ({ label: `BOSS FIGHT — ${BOSSES[id].name}`, hint: BOSSES[id].tagline, bossId: id })),
+]

@@ -1,3 +1,4 @@
+import { BossHud } from '@/components/ui/boss-hud'
 import { useGameStore } from '@/stores/use-game-store'
 
 function scramble(txt: string, active: boolean) {
@@ -15,7 +16,9 @@ export function Hud() {
   const levelData = useGameStore((s) => s.levelData)
   const level = useGameStore((s) => s.level)
   const downView = useGameStore(s => s.downView)
-  const remaining = useGameStore(s => [...s.soldiers, ...s.shelters, ...s.enemyDrones, ...s.ewTowers].filter(e => !e.dead).length)
+  const remaining = useGameStore(s =>
+    [...s.soldiers, ...s.shelters, ...s.enemyDrones, ...s.ewTowers].filter(e => !e.dead).length + (s.boss && !s.boss.dead ? 1 : 0))
+  const hasBoss = useGameStore(s => s.boss !== null)
   const score = useGameStore((s) => s.score)
   const wind = useGameStore((s) => s.wind)
   const ewActive = useGameStore((s) => s.ewActive)
@@ -76,6 +79,8 @@ export function Hud() {
           {ewActive && <p className="text-purple-400 animate-pulse">SIGNAL LOST</p>}
         </div>
       </div>
+
+      {hasBoss && <BossHud />}
 
       {showBrief && levelMessage && (
         <div className="mission-brief absolute left-1/2 top-4 w-max max-w-[48%] -translate-x-1/2 text-center">

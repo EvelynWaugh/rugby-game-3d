@@ -2,6 +2,7 @@ import { Suspense, useRef } from 'react'
 import { DirectionalLight, Object3D } from 'three'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { Sky, useGLTF, OrbitControls, Grid } from '@react-three/drei'
+import { Boss } from '@/components/bosses/boss'
 import { FpvCamera } from '@/components/camera/fpv-camera'
 import { Drone } from '@/components/drone/drone'
 import { PlayableDrone } from '@/components/drone/drone-example'
@@ -54,6 +55,7 @@ function GameWorld({ readInput }: { readInput: () => InputState }) {
 
   const level = useGameStore(s => s.level)
   const palette = SECTOR_COLORS[level - 1]
+  const hasWind = useGameStore(s => s.levelData?.wind)
   const soldiers = useGameStore((s) => s.soldiers)
   const shelters = useGameStore((s) => s.shelters)
   const munitions = useGameStore((s) => s.munitions)
@@ -74,7 +76,7 @@ function GameWorld({ readInput }: { readInput: () => InputState }) {
 
       <LevelTerrain key={level} level={level} />
       <SectorHazards />
-      {level >= 2 && <WindStreaks />}
+      {level >= 2 && hasWind && <WindStreaks />}
       <BlastEffects />
       {!crashed && <Drone />}
 
@@ -89,6 +91,8 @@ function GameWorld({ readInput }: { readInput: () => InputState }) {
       {shelters.map((sh) => (
         <ShelterMesh key={sh.id} shelter={sh} />
       ))}
+
+      <Boss />
 
       {munitions.map((m) => (
         <RugbyBall key={m.id} munition={m} />

@@ -61,6 +61,9 @@ export const SCORE = {
   shelter: 300,
   commandShelter: 2000,
   ewTower: 400,
+  bossPlate: 150,
+  bossCore: 1500,
+  boss: 5000,
 } as const
 
 // Model paths live in src/constants/models.ts

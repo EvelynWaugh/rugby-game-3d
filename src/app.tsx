@@ -1,11 +1,13 @@
 import { lazy, Suspense, useEffect } from 'react'
+import { useGLTF } from '@react-three/drei'
+import { BOSSES } from '@/constants/bosses'
 import { DIFFICULTY_KEYS } from '@/constants/difficulty'
 import { DifficultyMenu } from '@/components/ui/difficulty-menu'
 import { GameOver } from '@/components/ui/game-over'
 import { Hud } from '@/components/ui/hud'
 import { LevelClear } from '@/components/ui/level-clear'
 import { LoadingScreen } from '@/components/ui/loading-screen'
-import { StartMenu } from '@/components/ui/start-menu'
+import { START_OPTIONS, StartMenu } from '@/components/ui/start-menu'
 import { useModelPreload } from '@/hooks/use-model-preload'
 import { useKeyboardInput } from '@/hooks/use-keyboard-input'
 import { ModelErrorBoundary } from '@/components/models/model-error-boundary'
@@ -24,11 +26,9 @@ export function GameShell() {
   const startSel = useGameStore((s) => s.startSel)
   const score = useGameStore((s) => s.score)
   const levelData = useGameStore((s) => s.levelData)
-  const setGameState = useGameStore((s) => s.setGameState)
   const setDiffSel = useGameStore((s) => s.setDiffSel)
   const setStartSel = useGameStore((s) => s.setStartSel)
   const setDifficulty = useGameStore((s) => s.setDifficulty)
-  const setBossRoundOnly = useGameStore((s) => s.setBossRoundOnly)
   const startGame = useGameStore((s) => s.startGame)
   const startBossGame = useGameStore((s) => s.startBossGame)
   const retryLevel = useGameStore(s => s.retryLevel)
@@ -55,18 +55,13 @@ export function GameShell() {
           else startGame()
         }
       } else if (state.gameState === 'start') {
-        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
-          setStartSel(1 - state.startSel)
-        }
-        if (e.key.toLowerCase() === 'l' || e.key === '4') {
-          setStartSel(1)
-          setBossRoundOnly(true)
-          setGameState('difficulty')
-        }
-        if (e.key === ' ' || e.key === 'Enter') {
-          setBossRoundOnly(state.startSel === 1)
-          setGameState('difficulty')
-        }
+        const count = START_OPTIONS.length
+        if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') setStartSel((state.startSel + count - 1) % count)
+        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') setStartSel((state.startSel + 1) % count)
+        // B jumps to the boss this page was opened with (`?boss=`), or the last one fought.
+        if (e.key.toLowerCase() === 'b' || e.key.toLowerCase() === 'l')
+          confirmStart(Math.max(1, START_OPTIONS.findIndex(option => option.bossId === state.bossId)))
+        if (e.key === ' ' || e.key === 'Enter') confirmStart(state.startSel)
       } else if (state.gameState === 'levelclear' && (e.key === ' ' || e.key === 'Enter')) {
         state.nextLevel()
       } else if ((state.gameState === 'gameover' || state.gameState === 'victory') && (e.key === ' ' || e.key === 'Enter')) {
@@ -87,9 +82,7 @@ export function GameShell() {
     assets.ready,
     setDiffSel,
     setDifficulty,
-    setGameState,
     setStartSel,
-    setBossRoundOnly,
     startGame,
     startBossGame,
     resetGame,
@@ -127,10 +120,7 @@ export function GameShell() {
         <StartMenu
           startSel={startSel}
           onSelectChange={setStartSel}
-          onContinue={() => {
-            setBossRoundOnly(startSel === 1)
-            setGameState('difficulty')
-          }}
+          onContinue={() => confirmStart(startSel)}
         />
       )}
 
@@ -165,4 +155,14 @@ export function GameShell() {
       )}
     </div>
   )
+}
+
+/** Leave the start menu with the chosen entry: the campaign, or straight to one boss. */
+function confirmStart(sel: number) {
+  const option = START_OPTIONS[sel] ?? START_OPTIONS[0]
+  const state = useGameStore.getState()
+  if (option.bossId) state.setBossId(option.bossId)
+  // The campaign reaches a boss too, so fetch the chosen model while the player picks a difficulty.
+  useGLTF.preload(BOSSES[option.bossId ?? state.bossId].model)
+  state.patch({ startSel: sel, bossRoundOnly: option.bossId !== null, gameState: 'difficulty' })
 }

@@ -9,6 +9,7 @@ export const SECTOR_COLORS = [
   { field: '#a89e69', soil: '#877449', haze: '#ded5bd', sun: '#ffddaa' },
   { field: '#737e73', soil: '#65615b', haze: '#acbdc4', sun: '#e2edff' },
   { field: '#807358', soil: '#514e48', haze: '#c5aaa0', sun: '#ffc697' },
+  { field: '#6d6352', soil: '#453d37', haze: '#bfa08c', sun: '#ffb880' },
 ]
 
 export function Ground({ level }: { level: number }) {

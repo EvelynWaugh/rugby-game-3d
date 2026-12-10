@@ -18,3 +18,16 @@ Forward (W / ArrowUp) and altitude (R / F) must **ease**, not snap. Tune `DRONE_
 ## FPV ram
 
 Pigs (including red-tinted pig meshes) die from rugby explosions **and** from the drone hitting their body (`RAM_HORIZ` + altitude overlap). A ram runs `checkExplosion` at the pig and applies `RAM_DAMAGE` to the drone. Do not require `soldier.pig === true` — level 1 reds use the same model.
+
+## Bosses
+
+A boss sector is a level with `boss: true` and `win: 'boss'` (`src/constants/levels.ts`). Which boss stands in it is `bossId` in the store: the start menu entry, `?boss=<id>` in the URL, or `DEFAULT_BOSS_ID`.
+
+Everything is keyed by the boss id, which is the `kind` of its state:
+
+- `src/types/boss.ts` ? state interface, added to the `BossState` union
+- `src/constants/bosses.ts` ? `BOSSES` entry: name, model path, brief
+- `src/systems/bosses/<id>.ts` ? rules as a `BossSystem` (`create`, `intercept`, `strike`, `update`, `hud`), registered in `src/systems/bosses/index.ts`
+- `src/components/bosses/<id>/` ? view, registered in `src/components/bosses/boss.tsx`
+
+`step-game.ts` only talks to the `BossSystem` interface. Do not add boss-specific branches there, in the HUD or in the menu. Views read the boss from the store inside `useFrame` and keep only cosmetic motion (springs, particles) to themselves.
